@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<meta name="description" content="Sistema de controle financeiro simples e rápido para gerenciar contas, disponibilidades e dívidas." />
+<title>DN Contábil | Controle Financeiro</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+}
+
+body {
+    background: #0f172a;
+    color: #e2e8f0;
+    min-height: 100vh;
+    padding: 20px 16px;
+}
+
+.container {
+    max-width: 1440px;
+    margin: 0 auto;
+}
+
+/* cabeçalho principal */
+.header {
+    background: linear-gradient(135deg, #0f172a, #1e293b);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 28px;
+    padding: 20px 24px;
+    margin-bottom: 24px;
+    backdrop-filter: blur(2px);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+    transition: all 0.2s;
+}
+
+.topo {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.logo {
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+    background: linear-gradient(135deg, #f0f9ff 0%, #94a3b8 100%);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    text-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+.logo span {
+    background: linear-gradient(135deg, #38bdf8, #7dd3fc);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    font-weight: 800;
+}
+
+.data {
+    font-size: 14px;
+    background: #1e293b;
+    padding: 6px 14px;
+    border-radius: 40px;
+    font-weight: 500;
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    backdrop-filter: blur(4px);
+}
+
+.sub {
+    margin-top: 12px;
+    font-size: 14px;
+    color: #94a3b8;
+    border-left: 3px solid #38bdf8;
+    padding-left: 12px;
+}
+
+/* cartão principal */
+.card {
+    background: #0f172a;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 28px;
+    overflow: hidden;
+    box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.4);
+    transition: all 0.2s;
+}
+
+/* barra de ferramentas */
+.toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 18px 24px;
+    background: rgba(15, 23, 42, 0.7);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    flex-wrap: wrap;
+}
+
+.btn {
+    border: none;
+    background: #1e293b;
+    color: #e2e8f0;
+    font-weight: 600;
+    padding: 10px 20px;
+    border-radius: 40px;
+    cursor: pointer;
+    transition: 0.2s ease;
+    font-size: 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    backdrop-filter: blur(4px);
+    border: 1px solid rgba(56, 189, 248, 0.2);
+}
+
+.btn:hover {
+    background: #38bdf8;
+    color: #0f172a;
+    transform: translateY(-1px);
+    box-shadow: 0 5px 12px rgba(56, 189, 248, 0.3);
+    border-color: #38bdf8;
+}
+
+.btn-danger {
+    background: #7f1a1a;
+    border-color: rgba(239, 68, 68, 0.4);
+}
+
+.btn-danger:hover {
+    background: #ef4444;
+    color: white;
+    border-color: #ef4444;
+}
+
+/* tabela responsiva */
+.table-wrap {
+    overflow-x: auto;
+    width: 100%;
+    scrollbar-width: thin;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 1000px;
+}
+
+thead tr {
+    background: #0b1120;
+}
+
+th {
+    padding: 18px 12px;
+    text-align: left;
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #94a3b8;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+td {
+    padding: 12px 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    vertical-align: middle;
+}
+
+input, select {
+    width: 100%;
+    background: #1e293b;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #f1f5f9;
+    border-radius: 14px;
+    padding: 10px 12px;
+    font-size: 14px;
+    outline: none;
+    transition: 0.2s;
+}
+
+input:focus, select:focus {
+    border-color: #38bdf8;
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+    background: #0f172a;
+}
+
+input[readonly] {
+    background: #0f172a;
+    font-weight: 600;
+    color: #cbd5e1;
+    cursor: default;
+    border-color: rgba(255, 255, 255, 0.05);
+}
+
+/* inputs numericos */
+input[type="number"] {
+    -moz-appearance: textfield;
+}
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+    opacity: 0.5;
+}
+
+/* cards de totais */
+.total-box {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+    padding: 20px 24px;
+    background: #0a0f1c;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.box {
+    background: #111827;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 24px;
+    padding: 18px 20px;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.box:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 20px -10px rgba(0, 0, 0, 0.4);
+    border-color: rgba(56, 189, 248, 0.3);
+}
+
+.box h3 {
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    opacity: 0.7;
+    margin-bottom: 10px;
+}
+
+.box p {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+}
+
+.positivo {
+    color: #4ade80;
+}
+
+.negativo {
+    color: #f87171;
+}
+
+.actions {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+}
+
+.actions button {
+    background: #1e293b;
+    border: none;
+    color: #facc15;
+    font-weight: bold;
+    font-size: 16px;
+    padding: 8px 12px;
+    border-radius: 40px;
+    cursor: pointer;
+    transition: 0.2s;
+    width: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.actions button:hover {
+    background: #ef4444;
+    color: white;
+    transform: scale(1.05);
+}
+
+/* datalist e pequenos ajustes */
+datalist {
+    background: #111827;
+}
+
+/* responsivo fino */
+@media (max-width: 780px) {
+    body {
+        padding: 12px;
+    }
+
+    .logo {
+        font-size: 26px;
+    }
+
+    .toolbar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .btn {
+        justify-content: center;
+    }
+
+    .box p {
+        font-size: 22px;
+    }
+
+    th, td {
+        padding: 10px 8px;
+    }
+}
+
+@media (max-width: 480px) {
+    .total-box {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+    <div class="header">
+        <div class="topo">
+            <div class="logo">
+                DN <span>Contábil</span>
+            </div>
+            <div class="data" id="dataAtual"></div>
+        </div>
+        <div class="sub">
+            📊 Organize disponibilidades, dívidas e visualize saldo final — atualização em tempo real
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="toolbar">
+            <button class="btn" id="btnAdicionar" aria-label="Adicionar nova conta">
+                ➕ Adicionar Conta
+            </button>
+            <button class="btn btn-danger" id="btnLimparTudo" aria-label="Remover todas as contas">
+                🗑 Limpar Tudo
+            </button>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Conta / Banco</th>
+                        <th>Valor Disponível (R$)</th>
+                        <th>Valor Devido (R$)</th>
+                        <th>Saldo Final</th>
+                        <th>Vencimento</th>
+                        <th style="width: 70px;">Ações</th>
+                    </tr>
+                </thead>
+                <tbody id="tabelaContas">
+                    <!-- linhas dinâmicas serão inseridas aqui -->
+                </tbody>
+            </table>
+        </div>
+
+        <div class="total-box">
+            <div class="box">
+                <h3>💰 Total Disponível</h3>
+                <p id="totalDisponivel">R$ 0,00</p>
+            </div>
+            <div class="box">
+                <h3>📉 Total Dívidas</h3>
+                <p id="totalDivida">R$ 0,00</p>
+            </div>
+            <div class="box">
+                <h3>⚖️ Saldo Geral</h3>
+                <p id="saldoFinal">R$ 0,00</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// --------------------------------------------------------------
+//  Configuração inicial e variáveis globais
+// --------------------------------------------------------------
+const tabelaBody = document.getElementById("tabelaContas");
+
+// Lista de sugestões para contas (datalist)
+const contasPadrao = [
+    "Bradesco PJ",
+    "Bradesco Físico",
+    "Nubank PJ",
+    "Nubank Físico",
+    "Mercado Pago",
+    "PagSeguro",
+    "Itaú Empresas",
+    "Caixa Econômica",
+    "Santander PF",
+    "C6 Bank"
+];
+
+// Formata moeda brasileira
+function formatarMoeda(valor) {
+    return valor.toLocaleString('pt-BR', {
+        style: 'currency',
+        currency: 'BRL',
+        minimumFractionDigits: 2
+    });
+}
+
+// converte string com vírgula ou ponto para número float (tratamento robusto)
+function parseValorMonetario(valorInput) {
+    if (!valorInput && valorInput !== 0) return 0;
+    let str = String(valorInput).trim();
+    if (str === "") return 0;
+    // substitui vírgula por ponto e remove tudo exceto números, ponto e sinal de menos
+    let numStr = str.replace(/\./g, '').replace(',', '.');
+    let numero = parseFloat(numStr);
+    return isNaN(numero) ? 0 : numero;
+}
+
+// Atualiza todos os totais e saldos individuais das linhas
+function atualizarTotais() {
+    const linhas = document.querySelectorAll("#tabelaContas .linha-conta");
+    let somaDisponivel = 0;
+    let somaDevido = 0;
+    let somaSaldoGeral = 0;
+
+    linhas.forEach(linha => {
+        // campos internos da linha
+        const inputTenho = linha.querySelector(".input-tenho");
+        const inputDevido = linha.querySelector(".input-devido");
+        const campoSaldo = linha.querySelector(".saldo-linha");
+        const valorTenho = parseValorMonetario(inputTenho.value);
+        const valorDevido = parseValorMonetario(inputDevido.value);
+        
+        const saldoLinha = valorTenho - valorDevido;
+        // exibe saldo formatado no campo readonly
+        campoSaldo.value = formatarMoeda(saldoLinha);
+        
+        somaDisponivel += valorTenho;
+        somaDevido += valorDevido;
+        somaSaldoGeral += saldoLinha;
+    });
+    
+    // atualiza campos totais
+    document.getElementById("totalDisponivel").innerText = formatarMoeda(somaDisponivel);
+    document.getElementById("totalDivida").innerText = formatarMoeda(somaDevido);
+    const saldoFinalEl = document.getElementById("saldoFinal");
+    saldoFinalEl.innerText = formatarMoeda(somaSaldoGeral);
+    
+    // aplica classe de cor dinâmica no saldo geral
+    if (somaSaldoGeral >= 0) {
+        saldoFinalEl.className = "positivo";
+    } else {
+        saldoFinalEl.className = "negativo";
+    }
+    
+    // também estiliza o box de dívida como negativo sempre (só pela consistência visual)
+    const divTotalDiv = document.getElementById("totalDivida");
+    if (somaDevido > 0) {
+        divTotalDiv.classList.add("negativo");
+    } else {
+        divTotalDiv.classList.remove("negativo");
+    }
+    const divTotalDisponivel = document.getElementById("totalDisponivel");
+    if (somaDisponivel >= 0) divTotalDisponivel.classList.add("positivo");
+}
+
+// Cria uma nova linha com campos e actions
+function criarLinha(nomeSugestao = "") {
+    const tr = document.createElement("tr");
+    tr.classList.add("linha-conta");
+    
+    // células
+    const cellConta = document.createElement("td");
+    const cellTenho = document.createElement("td");
+    const cellDevido = document.createElement("td");
+    const cellSaldo = document.createElement("td");
+    const cellVenc = document.createElement("td");
+    const cellActions = document.createElement("td");
+    
+    // Input com datalist para conta
+    const inputConta = document.createElement("input");
+    inputConta.setAttribute("list", "listaContas");
+    inputConta.setAttribute("placeholder", "Digite ou selecione");
+    inputConta.value = nomeSugestao;
+    inputConta.classList.add("input-conta");
+    
+    // Input valor disponível
+    const inputTenho = document.createElement("input");
+    inputTenho.type = "number";
+    inputTenho.step = "0.01";
+    inputTenho.placeholder = "0,00";
+    inputTenho.classList.add("input-tenho");
+    inputTenho.value = "0";
+    inputTenho.addEventListener("input", () => atualizarTotais());
+    
+    // Input valor devido
+    const inputDevido = document.createElement("input");
+    inputDevido.type = "number";
+    inputDevido.step = "0.01";
+    inputDevido.placeholder = "0,00";
+    inputDevido.classList.add("input-devido");
+    inputDevido.value = "0";
+    inputDevido.addEventListener("input", () => atualizarTotais());
+    
+    // Saldo (readonly)
+    const inputSaldo = document.createElement("input");
+    inputSaldo.type = "text";
+    inputSaldo.readOnly = true;
+    inputSaldo.classList.add("saldo-linha");
+    inputSaldo.placeholder = "R$ 0,00";
+    
+    // campo data vencimento
+    const inputData = document.createElement("input");
+    inputData.type = "date";
+    inputData.classList.add("data-venc");
+    
+    // botão remover
+    const btnRemover = document.createElement("button");
+    btnRemover.textContent = "✕";
+    btnRemover.classList.add("btn-remover");
+    btnRemover.setAttribute("aria-label", "Remover conta");
+    btnRemover.addEventListener("click", (e) => {
+        e.stopPropagation();
+        tr.remove();
+        atualizarTotais();
+    });
+    
+    const divActions = document.createElement("div");
+    divActions.classList.add("actions");
+    divActions.appendChild(btnRemover);
+    
+    cellConta.appendChild(inputConta);
+    cellTenho.appendChild(inputTenho);
+    cellDevido.appendChild(inputDevido);
+    cellSaldo.appendChild(inputSaldo);
+    cellVenc.appendChild(inputData);
+    cellActions.appendChild(divActions);
+    
+    tr.appendChild(cellConta);
+    tr.appendChild(cellTenho);
+    tr.appendChild(cellDevido);
+    tr.appendChild(cellSaldo);
+    tr.appendChild(cellVenc);
+    tr.appendChild(cellActions);
+    
+    return tr;
+}
+
+// Adiciona linha vazia (ou com sugestão opcional) no final da tabela
+function adicionarLinha(nomeSelecionado = "") {
+    const novaLinha = criarLinha(nomeSelecionado);
+    tabelaBody.appendChild(novaLinha);
+    atualizarTotais();
+}
+
+// Limpa toda tabela e insere 5 linhas padrão com sugestões inteligentes
+function limparTudo() {
+    if (confirm("⚠️ Tem certeza que deseja remover TODAS as contas e recomeçar? Essa ação é irreversível.")) {
+        // remove todas as linhas atuais
+        while (tabelaBody.firstChild) {
+            tabelaBody.removeChild(tabelaBody.firstChild);
+        }
+        // adiciona 5 linhas iniciais (exemplo)
+        const primeirasContas = contasPadrao.slice(0, 5);
+        primeirasContas.forEach(contaNome => {
+            adicionarLinha(contaNome);
+        });
+        // se por algum motivo não houver nenhuma linha, força ao menos uma
+        if (tabelaBody.children.length === 0) {
+            adicionarLinha(contasPadrao[0]);
+        }
+        atualizarTotais();
+    }
+}
+
+// Carrega algumas linhas pré-definidas ao iniciar (5 contas iniciais com valores amigáveis)
+function inicializarDemo() {
+    // limpa qualquer conteúdo residual
+    tabelaBody.innerHTML = "";
+    // contas iniciais com valores práticos (opcional demonstrativo)
+    const contasIniciais = [
+        { nome: "Bradesco PJ", disponivel: 12500.75, devido: 3200.00, vencimento: "2025-04-15" },
+        { nome: "Nubank Físico", disponivel: 3450.00, devido: 220.50, vencimento: "2025-04-10" },
+        { nome: "Mercado Pago", disponivel: 870.30, devido: 0, vencimento: "" },
+        { nome: "Caixa Econômica", disponivel: 6800.00, devido: 1240.00, vencimento: "2025-05-01" },
+        { nome: "PagSeguro", disponivel: 2150.00, devido: 399.90, vencimento: "2025-04-20" }
+    ];
+    
+    contasIniciais.forEach(conta => {
+        const novaLinha = criarLinha(conta.nome);
+        const inputTenho = novaLinha.querySelector(".input-tenho");
+        const inputDevido = novaLinha.querySelector(".input-devido");
+        const dataInput = novaLinha.querySelector(".data-venc");
+        
+        if (inputTenho) inputTenho.value = conta.disponivel;
+        if (inputDevido) inputDevido.value = conta.devido;
+        if (dataInput && conta.vencimento) dataInput.value = conta.vencimento;
+        
+        tabelaBody.appendChild(novaLinha);
+    });
+    
+    atualizarTotais();
+}
+
+// Criação do datalist global de sugestões de contas
+function criarDatalist() {
+    let existingDatalist = document.getElementById("listaContas");
+    if (existingDatalist) existingDatalist.remove();
+    
+    const datalist = document.createElement("datalist");
+    datalist.id = "listaContas";
+    contasPadrao.forEach(conta => {
+        const option = document.createElement("option");
+        option.value = conta;
+        datalist.appendChild(option);
+    });
+    document.body.appendChild(datalist);
+}
+
+// Atualiza a data atual no header
+function setDataAtual() {
+    const hoje = new Date();
+    const opcoes = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+    let dataFormatada = hoje.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' });
+    const diaSemana = hoje.toLocaleDateString('pt-BR', { weekday: 'long' });
+    document.getElementById("dataAtual").innerHTML = `${diaSemana.charAt(0).toUpperCase() + diaSemana.slice(1)}, ${dataFormatada}`;
+}
+
+// Eventos e configuração extra para inputs de número (melhor usabilidade)
+function configurarEventosGlobais() {
+    const btnAdd = document.getElementById("btnAdicionar");
+    const btnClear = document.getElementById("btnLimparTudo");
+    
+    if (btnAdd) {
+        // Remove listeners duplicados com clone para segurança
+        const newBtnAdd = btnAdd.cloneNode(true);
+        btnAdd.parentNode.replaceChild(newBtnAdd, btnAdd);
+        newBtnAdd.addEventListener("click", () => {
+            adicionarLinha("");
+        });
+    }
+    
+    if (btnClear) {
+        const newBtnClear = btnClear.cloneNode(true);
+        btnClear.parentNode.replaceChild(newBtnClear, btnClear);
+        newBtnClear.addEventListener("click", limparTudo);
+    }
+}
+
+// Adicional: suporte para permitir que o Enter nos campos numéricos não gere conflito
+document.addEventListener("DOMContentLoaded", () => {
+    criarDatalist();
+    inicializarDemo();
+    setDataAtual();
+    configurarEventosGlobais();
+    
+    // delegar eventos para as linhas futuras que usam input dinâmico (já configurado no criarLinha)
+    // Porém garantir atualização caso alguma linha seja adicionada via adicionarLinha posteriormente
+    // A função adicionarLinha ja chama atualizarTotais e cria com listeners, mas precisamos vincular
+    // para as linhas que são adicionadas manualmente através do botão, ok.
+    // Override seguro do método "adicionarLinha" não precisa pois a função atual já insere via criarLinha.
+    
+    // Além disso, garantimos que as linhas já existentes tenham a atualização correta
+    // Caso o usuário modifique valores via edição manual, o evento oninput está atrelado.
+});
+
+// Exportar funções para escopo global, para compatibilidade com chamadas inline (caso existam)
+window.atualizarTotais = atualizarTotais;
+window.adicionarLinha = adicionarLinha;
+window.removerLinha = function(btnElement) {
+    if (btnElement && btnElement.closest) {
+        const linha = btnElement.closest(".linha-conta");
+        if (linha) {
+            linha.remove();
+            atualizarTotais();
+        }
+    }
+};
+window.limparTudo = limparTudo;
+
+// também garantir que qualquer campo adicionado dinamicamente pelo usuário tenha todos os listeners
+// Todos os inputs de valor e devido já ganham evento via criarLinha, garantido.
+</script>
+
+</body>
+</html>
